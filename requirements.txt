@@ -1,0 +1,35 @@
+# Core Django Framework
+Django>=4.2,<5.0
+django-extensions>=3.2.0
+
+# Environment Configuration
+python-decouple>=3.8
+
+# HTTP Requests for API Integration
+requests>=2.31.0
+
+# Image Processing for Scooter Photos
+Pillow>=10.0.0
+
+# Database Support
+# SQLite is included with Python, but adding psycopg2 for future PostgreSQL migration
+psycopg2-binary>=2.9.0
+
+# API Integration
+openai>=1.0.0  # For DeepSeek API compatibility
+
+# Telegram Integration
+telethon>=1.29.0
+
+# WhatsApp Integration (Green API)
+# Using requests for HTTP API calls
+
+# Utilities
+python-dateutil>=2.8.0
+pytz>=2023.3
+
+# Development Tools
+django-debug-toolbar>=4.2.0
+
+# Security
+cryptography>=41.0.0

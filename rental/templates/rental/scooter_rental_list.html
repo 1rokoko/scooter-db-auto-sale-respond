@@ -1,0 +1,160 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extrahead %}
+    <link rel="stylesheet" type="text/css" href="{% static 'admin/css/ajax_edit.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="module">
+    <h2>{{ title }}</h2>
+    
+    <div class="help-text" style="margin-bottom: 20px; padding: 10px; background-color: #e7f3ff; border-left: 4px solid #2196F3;">
+        <strong>Инструкция:</strong>
+        <ul style="margin: 5px 0;">
+            <li>Кликните на любое поле для редактирования</li>
+            <li>Изменения сохраняются автоматически при потере фокуса</li>
+            <li>Используйте Ctrl+S для сохранения всех изменений</li>
+            <li>Зеленый фон = сохранено, желтый = сохранение, красный = ошибка</li>
+        </ul>
+    </div>
+    
+    <div class="ajax-edit-container">
+        <table class="ajax-edit-table">
+            <thead>
+                <tr>
+                    <th class="fixed-column">ID</th>
+                    <th>Power</th>
+                    <th>Model</th>
+                    <th>Year</th>
+                    <th>Имя клиента</th>
+                    <th>Наклейка</th>
+                    <th>Начало аренды</th>
+                    <th>Конец аренды</th>
+                    <th>Номер клиента</th>
+                    <th>Номер скутера (старый)</th>
+                    <th>Дата замены</th>
+                    <th>Масло движ км</th>
+                    <th>Gear oil</th>
+                    <th>Вода радиатор</th>
+                    <th>Тормоза передние км</th>
+                    <th>Тормоза задние км</th>
+                    <th>Воздушный фильтр км</th>
+                    <th>Свечи км</th>
+                    <th>Тех талон дата</th>
+                    <th>Страховка дата</th>
+                    <th>Прикуриватель</th>
+                    <th>Передний подшипник</th>
+                    <th>Задний подшипник</th>
+                    <th>Резина передняя</th>
+                    <th>Резина задняя</th>
+                    <th>Наклейка о аренде</th>
+                    <th>Батарея</th>
+                    <th>Ремень</th>
+                    <th>Стартер</th>
+                    <th>Прокладка</th>
+                    <th>Вода</th>
+                    <th>Sinotrack GPS</th>
+                    <th>Задний диск</th>
+                    <th>Цвет</th>
+                    <th>Price</th>
+                    <th>1 year rent</th>
+                    <th>6 month high season</th>
+                    <th>6 month low season</th>
+                    <th>1-3 days</th>
+                    <th>4-7 days</th>
+                    <th>7-14 days</th>
+                    <th>15-25 day</th>
+                    <th>December</th>
+                    <th>January</th>
+                    <th>February</th>
+                    <th>March</th>
+                    <th>April</th>
+                    <th>May</th>
+                    <th>Summer</th>
+                    <th>September</th>
+                    <th>October</th>
+                    <th>November</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td class="fixed-column">{{ record.id }}</td>
+                    <td><input type="text" name="power" value="{{ record.power|default:'' }}"></td>
+                    <td><input type="text" name="model" value="{{ record.model|default:'' }}"></td>
+                    <td><input type="number" name="year" value="{{ record.year|default:'' }}"></td>
+                    <td><input type="text" name="customer_name" value="{{ record.customer_name|default:'' }}"></td>
+                    <td><input type="text" name="sticker" value="{{ record.sticker|default:'' }}"></td>
+                    <td><input type="date" name="rental_start" value="{{ record.rental_start|date:'Y-m-d'|default:'' }}"></td>
+                    <td><input type="date" name="rental_end" value="{{ record.rental_end|date:'Y-m-d'|default:'' }}"></td>
+                    <td><input type="text" name="customer_number" value="{{ record.customer_number|default:'' }}"></td>
+                    <td><input type="text" name="old_scooter_number" value="{{ record.old_scooter_number|default:'' }}"></td>
+                    <td><input type="date" name="replacement_date" value="{{ record.replacement_date|date:'Y-m-d'|default:'' }}"></td>
+                    <td><input type="number" name="engine_oil_km" value="{{ record.engine_oil_km|default:0 }}"></td>
+                    <td><input type="text" name="gear_oil" value="{{ record.gear_oil|default:'' }}"></td>
+                    <td><input type="text" name="radiator_water" value="{{ record.radiator_water|default:'' }}"></td>
+                    <td><input type="number" name="front_brakes_km" value="{{ record.front_brakes_km|default:0 }}"></td>
+                    <td><input type="number" name="rear_brakes_km" value="{{ record.rear_brakes_km|default:0 }}"></td>
+                    <td><input type="number" name="air_filter_km" value="{{ record.air_filter_km|default:0 }}"></td>
+                    <td><input type="number" name="spark_plugs_km" value="{{ record.spark_plugs_km|default:0 }}"></td>
+                    <td><input type="date" name="tech_inspection_date" value="{{ record.tech_inspection_date|date:'Y-m-d'|default:'' }}"></td>
+                    <td><input type="date" name="insurance_date" value="{{ record.insurance_date|date:'Y-m-d'|default:'' }}"></td>
+                    <td><input type="checkbox" name="cigarette_lighter" {% if record.cigarette_lighter %}checked{% endif %}></td>
+                    <td><input type="text" name="front_bearing" value="{{ record.front_bearing|default:'' }}"></td>
+                    <td><input type="text" name="rear_bearing" value="{{ record.rear_bearing|default:'' }}"></td>
+                    <td><input type="text" name="front_tire" value="{{ record.front_tire|default:'' }}"></td>
+                    <td><input type="text" name="rear_tire" value="{{ record.rear_tire|default:'' }}"></td>
+                    <td><input type="text" name="rental_sticker" value="{{ record.rental_sticker|default:'' }}"></td>
+                    <td><input type="text" name="battery" value="{{ record.battery|default:'' }}"></td>
+                    <td><input type="text" name="belt" value="{{ record.belt|default:'' }}"></td>
+                    <td><input type="text" name="starter" value="{{ record.starter|default:'' }}"></td>
+                    <td><input type="text" name="gasket" value="{{ record.gasket|default:'' }}"></td>
+                    <td><input type="text" name="water" value="{{ record.water|default:'' }}"></td>
+                    <td><input type="text" name="sinotrack_gps" value="{{ record.sinotrack_gps|default:'' }}"></td>
+                    <td><input type="text" name="rear_disc_needs_replacement" value="{{ record.rear_disc_needs_replacement|default:'' }}"></td>
+                    <td><input type="text" name="color" value="{{ record.color|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="base_price" value="{{ record.base_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="one_year_rent" value="{{ record.one_year_rent|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="six_month_high_season" value="{{ record.six_month_high_season|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="six_month_low_season" value="{{ record.six_month_low_season|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="days_1_3" value="{{ record.days_1_3|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="days_4_7" value="{{ record.days_4_7|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="days_7_14" value="{{ record.days_7_14|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="days_15_25" value="{{ record.days_15_25|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="december_price" value="{{ record.december_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="january_price" value="{{ record.january_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="february_price" value="{{ record.february_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="march_price" value="{{ record.march_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="april_price" value="{{ record.april_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="may_price" value="{{ record.may_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="summer_price" value="{{ record.summer_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="september_price" value="{{ record.september_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="october_price" value="{{ record.october_price|default:'' }}"></td>
+                    <td><input type="number" step="0.01" class="price-field" name="november_price" value="{{ record.november_price|default:'' }}"></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="52" style="text-align: center; padding: 20px;">
+                        Нет записей. <a href="/admin/">Перейти в админку для добавления</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <a href="/admin/" class="addlink">Перейти в админку</a>
+        <span style="margin-left: 20px;">
+            <button onclick="location.reload()" class="default">Обновить</button>
+        </span>
+    </div>
+</div>
+
+{% csrf_token %}
+
+<script src="{% static 'admin/js/ajax_edit.js' %}"></script>
+{% endblock %}

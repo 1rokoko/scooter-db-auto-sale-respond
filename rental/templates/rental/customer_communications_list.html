@@ -1,0 +1,292 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extrahead %}
+    <style>
+        .communications-container {
+            margin: 20px;
+        }
+        .communications-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .communications-table th,
+        .communications-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .communications-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+        .communications-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .communications-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .editable-field {
+            border: none;
+            background: transparent;
+            width: 100%;
+            padding: 4px;
+            font-family: inherit;
+            font-size: inherit;
+        }
+        .editable-field:focus {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            outline: none;
+        }
+        .editable-textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .save-indicator {
+            display: none;
+            color: #28a745;
+            font-size: 12px;
+        }
+        .error-indicator {
+            display: none;
+            color: #dc3545;
+            font-size: 12px;
+        }
+        .saving-indicator {
+            display: none;
+            color: #ffc107;
+            font-size: 12px;
+        }
+        .instructions {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        .checkbox-cell {
+            text-align: center;
+        }
+        .select-field {
+            border: none;
+            background: transparent;
+            width: 100%;
+            padding: 4px;
+        }
+        .select-field:focus {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            outline: none;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="communications-container">
+    <h1>💬 Коммуникации с клиентами - AJAX редактирование</h1>
+    
+    <div class="instructions">
+        <strong>Инструкция:</strong>
+        <ul>
+            <li>Кликните на любое поле для редактирования</li>
+            <li>Изменения сохраняются автоматически при потере фокуса</li>
+            <li>Используйте Ctrl+S для сохранения всех изменений</li>
+            <li>Зеленый фон = сохранено, желтый = сохранение, красный = ошибка</li>
+        </ul>
+    </div>
+
+    <table class="communications-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Имя клиента</th>
+                <th>Номер телефона</th>
+                <th>Telegram Username</th>
+                <th>Является клиентом</th>
+                <th>Арендовал ранее</th>
+                <th>Платформа общения</th>
+                <th>Общение с менеджером</th>
+                <th>История чата</th>
+                <th>Первый контакт</th>
+                <th>Последний контакт</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comm in communications %}
+            <tr data-id="{{ comm.id }}">
+                <td>{{ comm.id }}</td>
+                <td>
+                    <input type="text" class="editable-field" data-field="name" value="{{ comm.name }}">
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td>
+                    <input type="text" class="editable-field" data-field="phone_number" value="{{ comm.phone_number }}">
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td>
+                    <input type="text" class="editable-field" data-field="telegram_username" value="{{ comm.telegram_username|default:'' }}">
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td class="checkbox-cell">
+                    <input type="checkbox" class="editable-field" data-field="is_client" {% if comm.is_client %}checked{% endif %}>
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td class="checkbox-cell">
+                    <input type="checkbox" class="editable-field" data-field="has_rented_before" {% if comm.has_rented_before %}checked{% endif %}>
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td>
+                    <select class="select-field editable-field" data-field="communication_platform">
+                        <option value="telegram" {% if comm.communication_platform == 'telegram' %}selected{% endif %}>Telegram</option>
+                        <option value="whatsapp" {% if comm.communication_platform == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+                        <option value="phone" {% if comm.communication_platform == 'phone' %}selected{% endif %}>Телефон</option>
+                        <option value="email" {% if comm.communication_platform == 'email' %}selected{% endif %}>Email</option>
+                        <option value="website" {% if comm.communication_platform == 'website' %}selected{% endif %}>Веб-сайт</option>
+                        <option value="other" {% if comm.communication_platform == 'other' %}selected{% endif %}>Другое</option>
+                    </select>
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td>
+                    <textarea class="editable-field editable-textarea" data-field="manager_communication_info" placeholder="Информация об общении с менеджером...">{{ comm.manager_communication_info|default:'' }}</textarea>
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td>
+                    <textarea class="editable-field editable-textarea" data-field="chat_history" placeholder="История чата...">{{ comm.chat_history|default:'' }}</textarea>
+                    <div class="save-indicator">✓ Сохранено</div>
+                    <div class="saving-indicator">⏳ Сохранение...</div>
+                    <div class="error-indicator">❌ Ошибка</div>
+                </td>
+                <td>{{ comm.first_contact_date|date:"d.m.Y H:i" }}</td>
+                <td>{{ comm.last_contact_date|date:"d.m.Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="11" style="text-align: center; padding: 20px;">
+                    Нет записей. <a href="/admin/rental/customercommunications/add/">Добавить первую запись</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 20px;">
+        <a href="/admin/rental/customercommunications/add/" class="addlink">Добавить новую коммуникацию</a>
+        <span style="margin-left: 20px;">
+            <button onclick="location.reload()" class="default">Обновить</button>
+        </span>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // AJAX сохранение полей
+    const editableFields = document.querySelectorAll('.editable-field');
+    
+    editableFields.forEach(field => {
+        field.addEventListener('blur', function() {
+            saveField(this);
+        });
+        
+        field.addEventListener('change', function() {
+            if (this.type === 'checkbox' || this.tagName === 'SELECT') {
+                saveField(this);
+            }
+        });
+    });
+    
+    function saveField(field) {
+        const row = field.closest('tr');
+        const recordId = row.dataset.id;
+        const fieldName = field.dataset.field;
+        let value;
+        
+        if (field.type === 'checkbox') {
+            value = field.checked;
+        } else {
+            value = field.value;
+        }
+        
+        // Показываем индикатор сохранения
+        const saveIndicator = field.parentNode.querySelector('.save-indicator');
+        const savingIndicator = field.parentNode.querySelector('.saving-indicator');
+        const errorIndicator = field.parentNode.querySelector('.error-indicator');
+        
+        // Скрываем все индикаторы
+        saveIndicator.style.display = 'none';
+        errorIndicator.style.display = 'none';
+        savingIndicator.style.display = 'block';
+        
+        // Отправляем AJAX запрос
+        fetch('/admin/rental/customercommunications/ajax_save/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                'id': recordId,
+                'field': fieldName,
+                'value': value
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            savingIndicator.style.display = 'none';
+            if (data.success) {
+                saveIndicator.style.display = 'block';
+                setTimeout(() => {
+                    saveIndicator.style.display = 'none';
+                }, 2000);
+            } else {
+                errorIndicator.style.display = 'block';
+                setTimeout(() => {
+                    errorIndicator.style.display = 'none';
+                }, 3000);
+            }
+        })
+        .catch(error => {
+            savingIndicator.style.display = 'none';
+            errorIndicator.style.display = 'block';
+            setTimeout(() => {
+                errorIndicator.style.display = 'none';
+            }, 3000);
+        });
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Тестирование DeepSeek API{% endblock %}
+
+{% block content %}
+<div class="module">
+    <h2>Тестирование DeepSeek API</h2>
+    
+    <div id="test-result" style="margin: 20px 0; padding: 15px; border-radius: 5px; display: none;">
+    </div>
+    
+    <form id="test-form" method="post">
+        {% csrf_token %}
+        <div style="margin: 20px 0;">
+            <button type="submit" class="default" style="padding: 10px 20px;">
+                Тестировать подключение к DeepSeek API
+            </button>
+        </div>
+    </form>
+    
+    <div style="margin-top: 30px;">
+        <h3>Информация о конфигурации:</h3>
+        <ul>
+            <li><strong>API URL:</strong> {{ DEEPSEEK_BASE_URL|default:"Не настроен" }}</li>
+            <li><strong>Модель:</strong> {{ DEEPSEEK_MODEL|default:"Не настроена" }}</li>
+            <li><strong>Max Tokens:</strong> {{ DEEPSEEK_MAX_TOKENS|default:"Не настроено" }}</li>
+            <li><strong>Temperature:</strong> {{ DEEPSEEK_TEMPERATURE|default:"Не настроена" }}</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+document.getElementById('test-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const resultDiv = document.getElementById('test-result');
+    const button = this.querySelector('button');
+    
+    button.disabled = true;
+    button.textContent = 'Тестирование...';
+    
+    fetch('', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        resultDiv.style.display = 'block';
+        
+        if (data.status === 'success') {
+            resultDiv.style.backgroundColor = '#d4edda';
+            resultDiv.style.color = '#155724';
+            resultDiv.style.border = '1px solid #c3e6cb';
+            resultDiv.innerHTML = `
+                <strong>✅ Успешно!</strong><br>
+                ${data.message}<br>
+                <small>Пример ответа: ${data.response_preview}</small>
+            `;
+        } else {
+            resultDiv.style.backgroundColor = '#f8d7da';
+            resultDiv.style.color = '#721c24';
+            resultDiv.style.border = '1px solid #f5c6cb';
+            resultDiv.innerHTML = `
+                <strong>❌ Ошибка!</strong><br>
+                ${data.message}
+            `;
+        }
+    })
+    .catch(error => {
+        resultDiv.style.display = 'block';
+        resultDiv.style.backgroundColor = '#f8d7da';
+        resultDiv.style.color = '#721c24';
+        resultDiv.style.border = '1px solid #f5c6cb';
+        resultDiv.innerHTML = `
+            <strong>❌ Ошибка сети!</strong><br>
+            ${error.message}
+        `;
+    })
+    .finally(() => {
+        button.disabled = false;
+        button.textContent = 'Тестировать подключение к DeepSeek API';
+    });
+});
+</script>
+{% endblock %}

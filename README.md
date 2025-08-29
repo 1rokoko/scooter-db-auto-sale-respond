@@ -62,14 +62,8 @@ pip install -r requirements.txt
 Файл `.env` уже создан с базовой конфигурацией. Обновите следующие параметры:
 
 ```env
-# DeepSeek API (уже настроен)
-DEEPSEEK_API_KEY=sk-7a6df9edb751471eb73aaa25342f6a2a
-
-# Telegram (обновите при необходимости)
-TELEGRAM_API_ID=20941691
-TELEGRAM_API_HASH=ff88382581fb973cf3d0decef8898499
-TELEGRAM_PHONE=+66823871422
-
+# DeepSeek API (уже настроен) 
+ 
 # WhatsApp Green API (настройте при необходимости)
 GREEN_API_ID_INSTANCE=your_green_api_instance_id
 GREEN_API_TOKEN=your_green_api_token
